@@ -1,0 +1,65 @@
+name: Meal & Water Alarms
+
+# Times below are US Central Time (UTC-6 standard / UTC-5 daylight saving)
+# Adjust the UTC hours if you are in a different timezone:
+#   Eastern  = subtract 1 hr from below  (UTC-5/-4)
+#   Mountain = add 1 hr                  (UTC-7/-6)
+#   Pacific  = add 2 hrs                 (UTC-8/-7)
+
+on:
+  schedule:
+    # ── Meal alarms ─────────────────────────────────────────────
+    - cron: '15 13 * * *'   # 7:15 AM CT  — Breakfast
+    - cron: '30 18 * * *'   # 12:30 PM CT — Lunch
+    - cron: '30 21 * * *'   # 3:30 PM CT  — Snack
+    - cron: '15 1 * * *'    # 7:15 PM CT  — Dinner (next UTC day)
+    # ── Water reminders every 90 min ────────────────────────────
+    - cron: '0 13 * * *'    # 7:00 AM CT
+    - cron: '30 14 * * *'   # 8:30 AM CT
+    - cron: '0 16 * * *'    # 10:00 AM CT
+    - cron: '30 17 * * *'   # 11:30 AM CT
+    - cron: '0 19 * * *'    # 1:00 PM CT
+    - cron: '30 20 * * *'   # 2:30 PM CT
+    - cron: '0 22 * * *'    # 4:00 PM CT
+    - cron: '30 23 * * *'   # 5:30 PM CT
+
+jobs:
+  send-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identify alarm
+        id: alarm
+        run: |
+          HOUR=$(date -u +%H)
+          MIN=$(date -u +%M)
+
+          if   [ "$HOUR" = "13" ] && [ "$MIN" -lt "20" ]; then
+            TITLE="🍳 Breakfast Time"
+            BODY="Time for your morning meal — grab your eggs!"
+          elif [ "$HOUR" = "18" ] && [ "$MIN" -ge "25" ]; then
+            TITLE="🥗 Lunch Time"
+            BODY="Lunch time! Pull your container and heat for 3 min."
+          elif [ "$HOUR" = "21" ] && [ "$MIN" -ge "25" ]; then
+            TITLE="🍎 Snack Time"
+            BODY="Snack time — grab your yogurt or fruit."
+          elif [ "$HOUR" = "01" ] && [ "$MIN" -lt "20" ]; then
+            TITLE="🍽️ Dinner Time"
+            BODY="Dinner time! Heat your container for 3–5 min."
+          else
+            TITLE="💧 Drink Water"
+            BODY="Time for a glass of water — stay on track for your daily goal!"
+          fi
+
+          echo "title=$TITLE" >> $GITHUB_OUTPUT
+          echo "body=$BODY" >> $GITHUB_OUTPUT
+
+      - name: Send push notification
+        run: |
+          HTTP_STATUS=$(curl -s -o /tmp/push_response.txt -w "%{http_code}" \
+            -X POST "${{ secrets.VERCEL_API_URL }}/api/push" \
+            -H "Content-Type: application/json" \
+            -H "x-api-key: ${{ secrets.API_SECRET }}" \
+            -d "{\"title\":\"${{ steps.alarm.outputs.title }}\",\"body\":\"${{ steps.alarm.outputs.body }}\"}")
+          echo "Response: $(cat /tmp/push_response.txt)"
+          echo "HTTP status: $HTTP_STATUS"
+          [ "$HTTP_STATUS" -eq 200 ] || exit 1

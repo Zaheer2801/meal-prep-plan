@@ -1,4 +1,4 @@
-const CACHE = 'meal-prep-v1';
+const CACHE = 'meal-prep-v2';
 const ASSETS = ['/meal-prep-plan/', '/meal-prep-plan/index.html'];
 
 self.addEventListener('install', e => {
@@ -26,6 +26,21 @@ self.addEventListener('notificationclick', e => {
     clients.matchAll({ type: 'window' }).then(list => {
       if (list.length) return list[0].focus();
       return clients.openWindow('/meal-prep-plan/');
+    })
+  );
+});
+
+// Real push from the backend (fires even when app is closed)
+self.addEventListener('push', e => {
+  const data = e.data?.json() || { title: '🍽️ Meal Prep', body: 'Time to eat!' };
+  e.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: '/meal-prep-plan/icon-192.png',
+      badge: '/meal-prep-plan/icon-192.png',
+      vibrate: [200, 100, 200],
+      requireInteraction: false,
+      tag: 'meal-prep-push'
     })
   );
 });

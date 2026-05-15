@@ -607,7 +607,7 @@
   <!-- TRACKER -->
   <div class="section" id="tracker">
     <div class="section-heading">Daily Tracker</div>
-    <div class="section-sub">Meal alarms, water reminders, and daily check-ins — works best when installed as an app.</div>
+    <div class="section-sub">True background alarms — fire even when your phone is locked or the app is closed.</div>
 
     <!-- Install PWA -->
     <div class="card" id="install-card" style="display:none; background:var(--green); color:white; border-color:var(--green);">
@@ -615,32 +615,31 @@
         <span style="font-size:2rem;">📲</span>
         <div style="flex:1;">
           <div style="font-weight:600; font-size:15px;">Install App on Your Phone</div>
-          <div style="font-size:13px; opacity:0.8; margin-top:2px;">Add to home screen for instant access and better notifications</div>
+          <div style="font-size:13px; opacity:0.8; margin-top:2px;">Add to home screen — required for push notifications on iOS</div>
         </div>
         <button id="install-btn" onclick="installApp()" style="background:white; color:var(--green); border:none; border-radius:var(--radius-sm); padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">Install</button>
       </div>
     </div>
 
-    <!-- Notification Permission -->
-    <div class="sh">Alarms</div>
+    <!-- Push subscription -->
+    <div class="sh">Background Alarms</div>
     <div class="card">
       <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:14px;">
         <span style="font-size:1.5rem; margin-top:2px;">🔔</span>
         <div>
-          <div style="font-weight:600; font-size:15px;">Meal &amp; Water Notifications</div>
-          <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">Alerts at every meal time + water reminders every 90 min throughout the day</div>
+          <div style="font-weight:600; font-size:15px;">Meal &amp; Water Alarms</div>
+          <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">Fires at 7:15am · 12:30pm · 3:30pm · 7:15pm + water every 90 min — even when phone is locked</div>
         </div>
       </div>
-      <div id="notif-status" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></div>
-      <button id="notif-btn" onclick="requestNotifications()" style="background:var(--green); color:white; border:none; border-radius:var(--radius-sm); padding:10px 20px; font-size:14px; font-weight:500; cursor:pointer; width:100%;">Enable Notifications</button>
+      <div id="push-status" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></div>
+      <button id="push-btn" onclick="subscribePush()" style="background:var(--green); color:white; border:none; border-radius:var(--radius-sm); padding:10px 20px; font-size:14px; font-weight:500; cursor:pointer; width:100%;">🔔 Subscribe to Alarms</button>
+      <button id="unsub-btn" onclick="unsubscribePush()" style="display:none; margin-top:8px; background:#F3F4F6; color:var(--text-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 20px; font-size:13px; cursor:pointer; width:100%;">Turn off notifications</button>
     </div>
 
-    <!-- Alarm Schedule -->
+    <!-- Fallback: in-app alarms -->
     <div class="card">
-      <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Today's Meal Alarms</div>
-      <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Tap the button each morning to arm today's alerts. Keep this tab open for alarms to fire.</div>
+      <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Today's Meal Times</div>
       <div id="alarm-list"></div>
-      <button onclick="scheduleToday()" style="margin-top:14px; background:var(--green-bg); color:var(--green); border:1px solid var(--green-light); border-radius:var(--radius-sm); padding:10px; font-size:14px; font-weight:500; cursor:pointer; width:100%;">⏰ Arm Today's Alarms</button>
       <div id="schedule-status" style="font-size:13px; color:var(--green); margin-top:8px; text-align:center;"></div>
     </div>
 
@@ -696,9 +695,15 @@
     if (id === 'tracker') { renderAlarmList(); renderWater(); renderSummary(); }
   }
 
+  // ── Config — update VERCEL_API to your Vercel deployment URL ────
+  const VERCEL_API = 'https://meal-prep-plan.vercel.app';
+
   // ── Service Worker ───────────────────────────────────────────────
+  let swReg = null;
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/meal-prep-plan/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/meal-prep-plan/sw.js')
+      .then(r => { swReg = r; })
+      .catch(() => {});
   }
 
   // ── PWA Install prompt ───────────────────────────────────────────
@@ -724,70 +729,88 @@
     { h: 15, m: 30, label: '🍎 Snack',     body: 'Snack time — grab your yogurt or fruit.' },
     { h: 19, m: 15, label: '🍽️ Dinner',   body: 'Dinner time! Heat your container for 3–5 min.' },
   ];
-  const WATER_ALARMS = [7,8.5,10,11.5,13,14.5,16,17.5,19,20.5].map(t => ({
-    h: Math.floor(t), m: (t % 1) * 60,
-    label: '💧 Drink Water', body: 'Time for a glass of water — stay on track!'
-  }));
 
-  // ── Notifications ────────────────────────────────────────────────
-  async function requestNotifications() {
-    if (!('Notification' in window)) { alert('Notifications not supported in this browser.'); return; }
-    const perm = await Notification.requestPermission();
-    updateNotifUI(perm);
-    return perm;
+  // ── Push subscription (Phase 2 — works when phone is locked) ─────
+  function urlBase64ToUint8Array(b64) {
+    const pad = '='.repeat((4 - b64.length % 4) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
   }
 
-  function updateNotifUI(perm) {
-    const btn = document.getElementById('notif-btn');
-    const status = document.getElementById('notif-status');
+  async function subscribePush() {
+    const btn = document.getElementById('push-btn');
+    const status = document.getElementById('push-status');
+    btn.textContent = 'Connecting…';
+    btn.disabled = true;
+
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        status.textContent = '❌ Permission denied — enable notifications in browser settings.';
+        btn.textContent = '🔔 Subscribe to Alarms';
+        btn.disabled = false;
+        return;
+      }
+
+      const { publicKey } = await fetch(`${VERCEL_API}/api/vapid-key`).then(r => r.json());
+      const reg = swReg || await navigator.serviceWorker.ready;
+
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey)
+      });
+
+      await fetch(`${VERCEL_API}/api/subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(sub)
+      });
+
+      localStorage.setItem('push_subscribed', '1');
+      updatePushUI(true);
+      status.textContent = '✅ Subscribed! Alarms will fire even when your phone is locked.';
+    } catch (err) {
+      status.textContent = `Error: ${err.message}`;
+      btn.textContent = '🔔 Subscribe to Alarms';
+      btn.disabled = false;
+    }
+  }
+
+  async function unsubscribePush() {
+    try {
+      const reg = swReg || await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await fetch(`${VERCEL_API}/api/unsubscribe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: sub.endpoint })
+        });
+        await sub.unsubscribe();
+      }
+      localStorage.removeItem('push_subscribed');
+      updatePushUI(false);
+      document.getElementById('push-status').textContent = 'Notifications turned off.';
+    } catch (err) {
+      document.getElementById('push-status').textContent = `Error: ${err.message}`;
+    }
+  }
+
+  function updatePushUI(subscribed) {
+    const btn = document.getElementById('push-btn');
+    const unsub = document.getElementById('unsub-btn');
     if (!btn) return;
-    if (perm === 'granted') {
-      btn.textContent = '✅ Notifications Enabled';
+    if (subscribed) {
+      btn.textContent = '✅ Subscribed to Alarms';
       btn.style.background = 'var(--green-mid)';
       btn.disabled = true;
-      if (status) status.textContent = 'Now tap "Arm Today\'s Alarms" each morning.';
-    } else if (perm === 'denied') {
-      btn.textContent = '❌ Blocked — Enable in Browser Settings';
-      btn.style.background = '#9CA3AF';
-      btn.disabled = true;
-      if (status) status.textContent = 'Go to browser Settings → Notifications to allow this site.';
+      if (unsub) unsub.style.display = 'block';
     } else {
-      if (status) status.textContent = 'Tap above to allow meal and water alerts.';
+      btn.textContent = '🔔 Subscribe to Alarms';
+      btn.style.background = 'var(--green)';
+      btn.disabled = false;
+      if (unsub) unsub.style.display = 'none';
     }
-  }
-
-  // ── Alarm scheduling ─────────────────────────────────────────────
-  let activeTimers = [];
-
-  function scheduleToday() {
-    if (Notification.permission !== 'granted') {
-      requestNotifications().then(p => { if (p === 'granted') scheduleToday(); });
-      return;
-    }
-    activeTimers.forEach(clearTimeout);
-    activeTimers = [];
-    const now = new Date();
-    let count = 0;
-    [...MEAL_ALARMS, ...WATER_ALARMS].forEach(a => {
-      const t = new Date();
-      t.setHours(a.h, a.m, 0, 0);
-      const ms = t - now;
-      if (ms > 0) {
-        activeTimers.push(setTimeout(() => {
-          if (Notification.permission === 'granted') {
-            new Notification(a.label, {
-              body: a.body,
-              icon: '/meal-prep-plan/icon-192.png',
-              tag: `mp-${a.h}-${a.m}`
-            });
-          }
-        }, ms));
-        count++;
-      }
-    });
-    const el = document.getElementById('schedule-status');
-    if (el) el.textContent = count > 0 ? `✅ ${count} alarms armed for today` : 'All alarms for today have already passed.';
-    renderAlarmList();
   }
 
   function renderAlarmList() {
@@ -857,10 +880,11 @@
 
   // ── Init ──────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
-    updateNotifUI(typeof Notification !== 'undefined' ? Notification.permission : 'default');
     renderAlarmList();
     renderWater();
     renderSummary();
+    // Restore push subscription UI state
+    if (localStorage.getItem('push_subscribed')) updatePushUI(true);
   });
 </script>
 </body>
