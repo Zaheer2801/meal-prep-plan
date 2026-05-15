@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weekly Meal Prep Plan — Halal, Pre-Diabetes Friendly</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2D6A4F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meal Prep">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -258,6 +264,7 @@
   <a href="#" onclick="showTab(event,'prepday')">⏱ Prep Day Guide</a>
   <a href="#" onclick="showTab(event,'shopping')">🛒 Walmart Shopping</a>
   <a href="#" onclick="showTab(event,'containers')">📦 Recommended Bowls</a>
+  <a href="#" onclick="showTab(event,'tracker')">📱 Tracker</a>
 </nav>
 
 <div class="container">
@@ -596,7 +603,79 @@
     <div style="margin-top:1.5rem; padding:1rem 1.25rem; background: var(--green-bg); border: 1px solid var(--green-light); border-radius: var(--radius); font-size:14px; color: var(--green);">
       <strong>Recommended setup:</strong> Buy the GPED 24-piece set (~$18) for fridge storage + Retrocular 3-compartment pack (~$15) for carry-out days + insulated bag (~$12). Total container investment: ~$45 — covers the full week.
     </div>
+  
+  <!-- TRACKER -->
+  <div class="section" id="tracker">
+    <div class="section-heading">Daily Tracker</div>
+    <div class="section-sub">Meal alarms, water reminders, and daily check-ins — works best when installed as an app.</div>
+
+    <!-- Install PWA -->
+    <div class="card" id="install-card" style="display:none; background:var(--green); color:white; border-color:var(--green);">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span style="font-size:2rem;">📲</span>
+        <div style="flex:1;">
+          <div style="font-weight:600; font-size:15px;">Install App on Your Phone</div>
+          <div style="font-size:13px; opacity:0.8; margin-top:2px;">Add to home screen for instant access and better notifications</div>
+        </div>
+        <button id="install-btn" onclick="installApp()" style="background:white; color:var(--green); border:none; border-radius:var(--radius-sm); padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">Install</button>
+      </div>
+    </div>
+
+    <!-- Notification Permission -->
+    <div class="sh">Alarms</div>
+    <div class="card">
+      <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:14px;">
+        <span style="font-size:1.5rem; margin-top:2px;">🔔</span>
+        <div>
+          <div style="font-weight:600; font-size:15px;">Meal &amp; Water Notifications</div>
+          <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">Alerts at every meal time + water reminders every 90 min throughout the day</div>
+        </div>
+      </div>
+      <div id="notif-status" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></div>
+      <button id="notif-btn" onclick="requestNotifications()" style="background:var(--green); color:white; border:none; border-radius:var(--radius-sm); padding:10px 20px; font-size:14px; font-weight:500; cursor:pointer; width:100%;">Enable Notifications</button>
+    </div>
+
+    <!-- Alarm Schedule -->
+    <div class="card">
+      <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Today's Meal Alarms</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Tap the button each morning to arm today's alerts. Keep this tab open for alarms to fire.</div>
+      <div id="alarm-list"></div>
+      <button onclick="scheduleToday()" style="margin-top:14px; background:var(--green-bg); color:var(--green); border:1px solid var(--green-light); border-radius:var(--radius-sm); padding:10px; font-size:14px; font-weight:500; cursor:pointer; width:100%;">⏰ Arm Today's Alarms</button>
+      <div id="schedule-status" style="font-size:13px; color:var(--green); margin-top:8px; text-align:center;"></div>
+    </div>
+
+    <!-- Water Tracker -->
+    <div class="sh">Water Intake</div>
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <div>
+          <div style="font-weight:600; font-size:15px;">Daily Water Goal</div>
+          <div style="font-size:13px; color:var(--text-muted);">Target: 8 glasses · 64 oz</div>
+        </div>
+        <div style="text-align:right;">
+          <span id="water-count" style="font-size:2.5rem; font-weight:700; color:var(--blue); line-height:1;">0</span>
+          <span style="font-size:16px; color:var(--text-muted);"> / 8</span>
+        </div>
+      </div>
+      <div id="water-glasses" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;"></div>
+      <div style="background:#E5E7EB; border-radius:100px; height:10px; overflow:hidden; margin-bottom:14px;">
+        <div id="water-bar" style="background:var(--blue); height:100%; width:0%; transition:width 0.4s ease; border-radius:100px;"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button onclick="addWater()" style="flex:1; background:var(--blue-bg); color:var(--blue); border:1px solid #BFE0F5; border-radius:var(--radius-sm); padding:12px; font-size:15px; font-weight:600; cursor:pointer;">+ Glass</button>
+        <button onclick="removeWater()" style="background:#F3F4F6; color:var(--text-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 20px; font-size:15px; font-weight:600; cursor:pointer;">−</button>
+      </div>
+      <div id="water-msg" style="font-size:13px; color:var(--text-muted); margin-top:10px; text-align:center;"></div>
+    </div>
+
+    <!-- Today's Summary -->
+    <div class="sh">Today at a Glance</div>
+    <div class="card" id="summary-card">
+      <div id="summary-content"></div>
+    </div>
   </div>
+
+</div>
 
 </div>
 
@@ -606,6 +685,7 @@
 </footer>
 
 <script>
+  // ── Tab navigation ──────────────────────────────────────────────
   function showTab(e, id) {
     e.preventDefault();
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -613,7 +693,175 @@
     document.getElementById(id).classList.add('active');
     e.target.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (id === 'tracker') { renderAlarmList(); renderWater(); renderSummary(); }
   }
+
+  // ── Service Worker ───────────────────────────────────────────────
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/meal-prep-plan/sw.js').catch(() => {});
+  }
+
+  // ── PWA Install prompt ───────────────────────────────────────────
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-card').style.display = 'block';
+  });
+  function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-card').style.display = 'none';
+    });
+  }
+
+  // ── Alarm definitions ────────────────────────────────────────────
+  const MEAL_ALARMS = [
+    { h: 7,  m: 15, label: '🍳 Breakfast', body: 'Time for your morning meal — grab your eggs!' },
+    { h: 12, m: 30, label: '🥗 Lunch',     body: 'Lunch time! Pull your container and heat for 3 min.' },
+    { h: 15, m: 30, label: '🍎 Snack',     body: 'Snack time — grab your yogurt or fruit.' },
+    { h: 19, m: 15, label: '🍽️ Dinner',   body: 'Dinner time! Heat your container for 3–5 min.' },
+  ];
+  const WATER_ALARMS = [7,8.5,10,11.5,13,14.5,16,17.5,19,20.5].map(t => ({
+    h: Math.floor(t), m: (t % 1) * 60,
+    label: '💧 Drink Water', body: 'Time for a glass of water — stay on track!'
+  }));
+
+  // ── Notifications ────────────────────────────────────────────────
+  async function requestNotifications() {
+    if (!('Notification' in window)) { alert('Notifications not supported in this browser.'); return; }
+    const perm = await Notification.requestPermission();
+    updateNotifUI(perm);
+    return perm;
+  }
+
+  function updateNotifUI(perm) {
+    const btn = document.getElementById('notif-btn');
+    const status = document.getElementById('notif-status');
+    if (!btn) return;
+    if (perm === 'granted') {
+      btn.textContent = '✅ Notifications Enabled';
+      btn.style.background = 'var(--green-mid)';
+      btn.disabled = true;
+      if (status) status.textContent = 'Now tap "Arm Today\'s Alarms" each morning.';
+    } else if (perm === 'denied') {
+      btn.textContent = '❌ Blocked — Enable in Browser Settings';
+      btn.style.background = '#9CA3AF';
+      btn.disabled = true;
+      if (status) status.textContent = 'Go to browser Settings → Notifications to allow this site.';
+    } else {
+      if (status) status.textContent = 'Tap above to allow meal and water alerts.';
+    }
+  }
+
+  // ── Alarm scheduling ─────────────────────────────────────────────
+  let activeTimers = [];
+
+  function scheduleToday() {
+    if (Notification.permission !== 'granted') {
+      requestNotifications().then(p => { if (p === 'granted') scheduleToday(); });
+      return;
+    }
+    activeTimers.forEach(clearTimeout);
+    activeTimers = [];
+    const now = new Date();
+    let count = 0;
+    [...MEAL_ALARMS, ...WATER_ALARMS].forEach(a => {
+      const t = new Date();
+      t.setHours(a.h, a.m, 0, 0);
+      const ms = t - now;
+      if (ms > 0) {
+        activeTimers.push(setTimeout(() => {
+          if (Notification.permission === 'granted') {
+            new Notification(a.label, {
+              body: a.body,
+              icon: '/meal-prep-plan/icon-192.png',
+              tag: `mp-${a.h}-${a.m}`
+            });
+          }
+        }, ms));
+        count++;
+      }
+    });
+    const el = document.getElementById('schedule-status');
+    if (el) el.textContent = count > 0 ? `✅ ${count} alarms armed for today` : 'All alarms for today have already passed.';
+    renderAlarmList();
+  }
+
+  function renderAlarmList() {
+    const el = document.getElementById('alarm-list');
+    if (!el) return;
+    const now = new Date();
+    el.innerHTML = MEAL_ALARMS.map(a => {
+      const t = new Date(); t.setHours(a.h, a.m, 0, 0);
+      const past = t < now;
+      const timeStr = `${String(a.h).padStart(2,'0')}:${String(a.m).padStart(2,'0')}`;
+      return `<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--border);">
+        <div style="width:9px;height:9px;border-radius:50%;background:${past ? '#D1D5DB' : 'var(--green)'};flex-shrink:0;"></div>
+        <div style="flex:1;font-size:14px;font-weight:500;color:${past ? 'var(--text-muted)' : 'var(--text)'};">${a.label}</div>
+        <div style="font-size:13px;color:var(--text-muted);">${timeStr}</div>
+        <span style="font-size:11px;font-weight:500;color:${past ? '#D1D5DB' : 'var(--green)'};">${past ? 'done' : 'upcoming'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Water tracker ─────────────────────────────────────────────────
+  const waterKey = () => { const d = new Date(); return `water-${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+  const getWater = () => parseInt(localStorage.getItem(waterKey()) || '0');
+  const saveWater = n => { localStorage.setItem(waterKey(), Math.max(0, Math.min(8, n))); renderWater(); };
+  const addWater = () => saveWater(getWater() + 1);
+  const removeWater = () => saveWater(getWater() - 1);
+
+  function renderWater() {
+    const n = getWater();
+    const countEl = document.getElementById('water-count');
+    const barEl = document.getElementById('water-bar');
+    const glassesEl = document.getElementById('water-glasses');
+    const msgEl = document.getElementById('water-msg');
+    if (!countEl) return;
+    countEl.textContent = n;
+    barEl.style.width = `${(n / 8) * 100}%`;
+    glassesEl.innerHTML = Array.from({length: 8}, (_, i) =>
+      `<div onclick="${i < n ? 'removeWater()' : 'addWater()'}" style="width:36px;height:48px;border-radius:6px;background:${i < n ? 'var(--blue)' : '#E5E7EB'};cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;font-size:18px;">${i < n ? '💧' : ''}</div>`
+    ).join('');
+    const msgs = ['', 'Good start!', 'Keep going!', 'Almost halfway!', 'Halfway there!', 'Great progress!', 'Almost there!', 'One more!', '🎉 Goal reached! Great work!'];
+    if (msgEl) msgEl.textContent = msgs[Math.min(n, 8)];
+  }
+
+  // ── Today summary ─────────────────────────────────────────────────
+  function renderSummary() {
+    const el = document.getElementById('summary-content');
+    if (!el) return;
+    const now = new Date();
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const day = days[now.getDay()];
+    const next = MEAL_ALARMS.find(a => { const t = new Date(); t.setHours(a.h, a.m, 0, 0); return t > now; });
+    const water = getWater();
+    el.innerHTML = `
+      <div style="font-weight:600;font-size:15px;margin-bottom:12px;">${day} — ${now.toLocaleDateString('en-US',{month:'long',day:'numeric'})}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:var(--green-bg);border-radius:var(--radius-sm);padding:12px;">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--green);margin-bottom:4px;">Next Meal</div>
+          <div style="font-size:14px;font-weight:500;">${next ? next.label : '✅ All meals done!'}</div>
+          ${next ? `<div style="font-size:12px;color:var(--text-muted);">${String(next.h).padStart(2,'0')}:${String(next.m).padStart(2,'0')}</div>` : ''}
+        </div>
+        <div style="background:var(--blue-bg);border-radius:var(--radius-sm);padding:12px;">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin-bottom:4px;">Water</div>
+          <div style="font-size:14px;font-weight:500;">${water} / 8 glasses</div>
+          <div style="font-size:12px;color:var(--text-muted);">${Math.round(water/8*100)}% of goal</div>
+        </div>
+      </div>`;
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNotifUI(typeof Notification !== 'undefined' ? Notification.permission : 'default');
+    renderAlarmList();
+    renderWater();
+    renderSummary();
+  });
 </script>
 </body>
 </html>
