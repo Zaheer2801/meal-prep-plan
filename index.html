@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Meal Prep Plan — Halal, Pre-Diabetes Friendly</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2D6A4F;
+    --green-light: #B7E4C7;
+    --green-bg: #F0FAF4;
+    --green-mid: #52B788;
+    --amber: #C77D34;
+    --amber-bg: #FEF3E7;
+    --amber-light: #FDDCB5;
+    --blue: #1A6FA8;
+    --blue-bg: #E8F4FD;
+    --text: #1C1C1C;
+    --text-muted: #6B7280;
+    --text-light: #9CA3AF;
+    --border: #E5E7EB;
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .hero {
+    background: var(--green);
+    color: white;
+    padding: 3rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px;
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+  .hero p {
+    font-size: 15px;
+    opacity: 0.8;
+    max-width: 560px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-stats { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .hero-stat { display: flex; flex-direction: column; }
+  .hero-stat strong { font-size: 1.5rem; font-weight: 600; }
+  .hero-stat span { font-size: 12px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .nav a {
+    padding: 1rem 1.25rem;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .nav a:hover { color: var(--green); }
+  .nav a.active { color: var(--green); border-bottom-color: var(--green); }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+  .section { padding: 2.5rem 0; display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-gray { background: #F3F4F6; color: var(--text-muted); }
+
+  .meal-row {
+    display: grid;
+    grid-template-columns: 85px 1fr 90px;
+    gap: 12px;
+    align-items: start;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+  }
+  .meal-time { font-size: 12px; font-weight: 600; color: var(--green); padding-top: 2px; letter-spacing: 0.03em; }
+  .meal-name { font-size: 14px; font-weight: 500; }
+  .meal-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .meal-kcal { font-size: 12px; color: var(--text-muted); text-align: right; padding-top: 2px; }
+
+  .section-heading { font-family: 'DM Serif Display', serif; font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .section-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 1.5rem; }
+
+  .tip {
+    background: var(--green-bg);
+    border: 1px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--green);
+    margin-bottom: 1.25rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .prep-task {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .prep-num {
+    width: 28px; height: 28px;
+    background: var(--green);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .prep-body { flex: 1; }
+  .prep-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .prep-time {
+    font-size: 12px; color: var(--text-muted);
+    display: inline-block;
+    background: #F3F4F6;
+    border-radius: 100px;
+    padding: 2px 10px;
+    margin-top: 4px;
+  }
+
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .shop-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .shop-card-name { font-size: 14px; font-weight: 500; }
+  .shop-card-note { font-size: 12px; color: var(--text-muted); }
+
+  .walmart-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: #0071CE; color: white;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    text-decoration: none;
+    width: fit-content; margin-top: auto;
+    transition: background 0.15s;
+  }
+  .walmart-btn:hover { background: #005aab; }
+
+  .container-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .container-name { font-size: 15px; font-weight: 500; }
+  .container-desc { font-size: 13px; color: var(--text-muted); }
+
+  .day-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .day-title { font-family: 'DM Serif Display', serif; font-size: 1.15rem; }
+
+  .sh { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-light); margin: 2rem 0 0.75rem; }
+
+  footer {
+    background: var(--green); color: rgba(255,255,255,0.7);
+    text-align: center; padding: 2rem;
+    font-size: 13px; margin-top: 2rem;
+  }
+  footer strong { color: white; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 2rem 1.25rem 1.5rem; }
+    .nav { padding: 0 1rem; }
+    .container { padding: 0 1rem; }
+    .meal-row { grid-template-columns: 70px 1fr 70px; }
+    .hero-stats { gap: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Halal · Pre-Diabetes Friendly · One Prep Day</div>
+  <h1>Your Weekly<br>Meal Prep Plan</h1>
+  <p>All cooking done on Sunday. Every weekday meal reheats in under 5 minutes. All ingredients available at Walmart.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>1,600–1,800</strong><span>kcal / day</span></div>
+    <div class="hero-stat"><strong>90–110g</strong><span>protein / day</span></div>
+    <div class="hero-stat"><strong>~$75</strong><span>weekly budget</span></div>
+    <div class="hero-stat"><strong>~90 min</strong><span>sunday prep</span></div>
+  </div>
+</div>
+
+<nav class="nav" id="mainNav">
+  <a href="#" class="active" onclick="showTab(event,'schedule')">📅 Weekly Schedule</a>
+  <a href="#" onclick="showTab(event,'prepday')">⏱ Prep Day Guide</a>
+  <a href="#" onclick="showTab(event,'shopping')">🛒 Walmart Shopping</a>
+  <a href="#" onclick="showTab(event,'containers')">📦 Recommended Bowls</a>
+</nav>
+
+<div class="container">
+
+  <!-- SCHEDULE -->
+  <div class="section active" id="schedule">
+    <div class="section-heading">Weekly meal schedule</div>
+    <div class="section-sub">Fixed meal times: 7:15 am · 12:30 pm · 3:30 pm · 7:15 pm. Sunday is the only active cook day.</div>
+    <div class="tip"><span>💡</span> All weekday meals use pre-prepped containers from Sunday. Reheat in microwave 3–5 min. Snacks are grab-and-go.</div>
+
+    <div class="card">
+      <div class="day-header"><span class="day-title">Sunday</span><span class="badge badge-amber">Prep Day</span><span class="badge badge-gray">~90 min total cook</span></div>
+      <div class="meal-row"><div class="meal-time">8:00 AM</div><div><div class="meal-name">Veggie omelette (2 eggs)</div><div class="meal-sub">Spinach, onion, cumin — cook fresh</div></div><div class="meal-kcal">280 kcal · 18g protein</div></div>
+      <div class="meal-row"><div class="meal-time">12:30 PM</div><div><div class="meal-name">Peruvian chicken rice bowl</div><div class="meal-sub">Freshly batch-cooked chicken + rice + aji verde sauce</div></div><div class="meal-kcal">520 kcal · 38g protein</div></div>
+      <div class="meal-row"><div class="meal-time">3:30 PM</div><div><div class="meal-name">Greek yogurt + almonds</div><div class="meal-sub">Plain Greek yogurt, 10 raw almonds</div></div><div class="meal-kcal">190 kcal · 14g protein</div></div>
+      <div class="meal-row"><div class="meal-time">7:00 PM</div><div><div class="meal-name">Lemon herb salmon + roasted broccoli</div><div class="meal-sub">Fresh salmon fillet, steam-bag broccoli</div></div><div class="meal-kcal">470 kcal · 40g protein</div></div>
+    </div>
+
+    <div class="card">
+      <div class="day-header"><span class="day-title">Monday</span><span class="badge badge-green">Workday</span><span class="badge badge-gray">5 min reheat</span></div>
+      <div class="meal-row"><div class="meal-time">7:15 AM</div><div><div class="meal-name">2 hard-boiled eggs + banana</div><div class="meal-sub">Pre-boiled Sunday — peel and go</div></div><div class="meal-kcal">250 kcal · 14g protein</div></div>
+      <div class="meal-row"><div class="meal-time">12:30 PM</div><div><div class="meal-name">Peruvian chicken rice bowl</div><div class="meal-sub">Prepped container, microwave 3 min</div></div><div class="meal-kcal">500 kcal · 38g protein</div></div>
+      <div class="meal-row"><div class="meal-time">3:30 PM</div><div><div class="meal-name">Greek yogurt + walnuts</div><div class="meal-sub">Portion cup prepped Sunday</div></div><div class="meal-kcal">180 kcal · 12g protein</div></div>
+      <div class="meal-row"><div class="meal-time">7:15 PM</div><div><div class="meal-name">Turmeric chicken + brown rice + fresh greens</div><div class="meal-sub">Prepped container + handful of salad greens</div></div><div class="meal-kcal">480 kcal · 42g protein</div></div>
+    </div>
+
+    <div class="card">
+      <div class="day-header"><span class="day-title">Tuesday</span><span class="badge badge-green">Workday</span><span class="badge badge-gray">5 min reheat</span></div>
+      <div class="meal-row"><div class="meal-time">7:15 AM</div><div><div class="meal-name">Egg omelette muffin cups (2 pieces)</div><div class="meal-sub">Pre-baked Sunday — microwave 60 sec</div></div><div class="meal-kcal">260 kcal · 18g protein</div></div>
+      <div class="meal-row"><div class="meal-time">12:30 PM</div><div><div class="meal-name">Thai coconut chicken + quinoa</div><div class="meal-sub">Prepped container</div></div><div class="meal-kcal">490 kcal · 36g protein</div></div>
+      <div class="meal-row"><div class="meal-time">3:30 PM</div><div><div class="meal-name">Boiled egg + apple</div><div class="meal-sub">Pre-boiled egg, whole apple — grab and go</div></div><div class="meal-kcal">160 kcal · 8g protein</div></div>
+      <div class="meal-row"><div class="meal-time">7:15 PM</div><div><div class="meal-name">Moroccan lentil & chickpea stew</div><div class="meal-sub">Prepped container, reheat</div></div><div class="meal-kcal">430 kcal · 20g protein</div></div>
+    </div>
+
+    <div class="card">
+      <div class="day-header"><span class="day-title">Wednesday</span><span class="badge badge-green">Workday</span><span class="badge badge-gray">5 min reheat</span></div>
+      <div class="meal-row"><div class="meal-time">7:15 AM</div><div><div class="meal-name">2 hard-boiled eggs + overnight oats jar</div><div class="meal-sub">Overnight oats jar prepped Sunday — eat cold or microwave 90 sec</div></div><div class="meal-kcal">310 kcal · 18g protein</div></div>
+      <div class="meal-row"><div class="meal-time">12:30 PM</div><div><div class="meal-name">Turmeric chicken + roasted veggies</div><div class="meal-sub">Prepped container</div></div><div class="meal-kcal">470 kcal · 40g protein</div></div>
+      <div class="meal-row"><div class="meal-time">3:30 PM</div><div><div class="meal-name">Greek yogurt + mixed berries</div><div class="meal-sub">Portion cup</div></div><div class="meal-kcal">170 kcal · 12g protein</div></div>
+      <div class="meal-row"><div class="meal-time">7:15 PM</div><div><div class="meal-name">Chicken rice bowl — lemon herb variation</div><div class="meal-sub">Same chicken + rice, swap sauce to lemon herb</div></div><div class="meal-kcal">480 kcal · 38g protein</div></div>
+    </div>
+
+    <div class="card">
+      <div class="day-header"><span class="day-title">Thursday</span><span class="badge badge-green">Workday</span><span class="badge badge-gray">5–10 min</span></div>
+      <div class="meal-row"><div class="meal-time">7:15 AM</div><div><div class="meal-name">Omelette muffin cups (2 pieces)</div><div class="meal-sub">Microwave 60 sec</div></div><div class="meal-kcal">260 kcal · 18g protein</div></div>
+      <div class="meal-row"><div class="meal-time">12:30 PM</div><div><div class="meal-name">Moroccan lentil chickpea stew</div><div class="meal-sub">Prepped container</div></div><div class="meal-kcal">430 kcal · 20g protein</div></div>
+      <div class="meal-row"><div class="meal-time">3:30 PM</div><div><div class="meal-name">Boiled egg + almonds</div><div class="meal-sub">Pre-boiled, 10 almonds</div></div><div class="meal-kcal">180 kcal · 12g protein</div></div>
+      <div class="meal-row"><div class="meal-time">7:15 PM</div><div><div class="meal-name">Thai coconut chicken + rice</div><div class="meal-sub">Last container from batch</div></div><div class="meal-kcal">490 kcal · 36g protein</div></div>
+    </div>
+
+    <div class="card">
+      <div class="day-header"><span class="day-title">Friday</span><span class="badge badge-green">Workday</span><span class="badge badge-gray">5–10 min</span></div>
+      <div class="meal-row"><div class="meal-time">7:15 AM</div><div><div class="meal-name">Overnight oats jar</div><div class="meal-sub">Prepped Sunday — cold from fridge or microwave 90 sec</div></div><div class="meal-kcal">290 kcal · 12g protein</div></div>
+      <div class="meal-row"><div class="meal-time">12:30 PM</div><div><div class="meal-name">Peruvian or turmeric chicken bowl</div><div class="meal-sub">Last remaining container — your choice</div></div><div class="meal-kcal">490 kcal · 38g protein</div></div>
+      <div class="meal-row"><div class="meal-time">3:30 PM</div><div><div class="meal-name">Greek yogurt + walnuts</div><div class="meal-sub">Last portion cup</div></div><div class="meal-kcal">180 kcal · 12g protein</div></div>
+      <div class="meal-row"><div class="meal-time">7:15 PM</div><div><div class="meal-name">2 scrambled eggs + leftover rice + hot sauce</div><div class="meal-sub">Quick fresh cook using leftover rice — 8 min</div></div><div class="meal-kcal">380 kcal · 20g protein</div></div>
+    </div>
+
+    <div class="card">
+      <div class="day-header"><span class="day-title">Saturday</span><span class="badge badge-green">Workday</span><span class="badge badge-gray">5–10 min</span></div>
+      <div class="meal-row"><div class="meal-time">7:15 AM</div><div><div class="meal-name">2 hard-boiled eggs + banana</div><div class="meal-sub">Last boiled eggs of the week</div></div><div class="meal-kcal">250 kcal · 14g protein</div></div>
+      <div class="meal-row"><div class="meal-time">12:30 PM</div><div><div class="meal-name">Any remaining stew or bowl</div><div class="meal-sub">Clear out the fridge — mix and match</div></div><div class="meal-kcal">430–490 kcal</div></div>
+      <div class="meal-row"><div class="meal-time">3:30 PM</div><div><div class="meal-name">Apple + almond butter</div><div class="meal-sub">Whole apple, 1 tbsp almond butter</div></div><div class="meal-kcal">190 kcal · 4g protein</div></div>
+      <div class="meal-row"><div class="meal-time">7:15 PM</div><div><div class="meal-name">Omelette (2 eggs) + side salad</div><div class="meal-sub">Simple fresh cook — 8 min. Light end-of-week meal.</div></div><div class="meal-kcal">320 kcal · 20g protein</div></div>
+    </div>
+  </div>
+
+  <!-- PREP DAY -->
+  <div class="section" id="prepday">
+    <div class="section-heading">Sunday prep day guide</div>
+    <div class="section-sub">8 tasks, ~90 min total. Most steps overlap — eggs boil while chicken bakes while rice cooker runs.</div>
+    <div class="tip"><span>⚡</span> Start tasks 1, 2, and 3 simultaneously — they're all hands-off after the first 5 minutes. Do tasks 4–6 while they cook.</div>
+
+    <div class="card">
+      <div class="prep-task" style="border-top:none; padding-top:0;">
+        <div class="prep-num">1</div>
+        <div class="prep-body">
+          <div class="prep-title">Boil 8–10 eggs</div>
+          <div class="meal-sub">Place eggs in pot, cover with cold water, bring to boil, cook 10 min, transfer to ice water. Refrigerate whole. Peel day-of.</div>
+          <span class="prep-time">⏱ 15 min (2 min active)</span>
+        </div>
+      </div>
+      <div class="prep-task">
+        <div class="prep-num">2</div>
+        <div class="prep-body">
+          <div class="prep-title">Cook 3 cups brown rice in rice cooker</div>
+          <div class="meal-sub">Rinse rice, add 1:2 ratio of water, press cook. Makes enough for the entire week's bowls and dinners.</div>
+          <span class="prep-time">⏱ 40 min (hands-off after 2 min)</span>
+        </div>
+      </div>
+      <div class="prep-task">
+        <div class="prep-num">3</div>
+        <div class="prep-body">
+          <div class="prep-title">Bake 2 lbs halal chicken breast</div>
+          <div class="meal-sub">Season: 1 tsp turmeric, 1 tsp cumin, ½ tsp garlic powder, salt, 1 tbsp olive oil. Bake 400°F for 22 min. Slice and store. Used across Mon–Fri bowls.</div>
+          <span class="prep-time">⏱ 25 min (5 min prep + 20 min oven)</span>
+        </div>
+      </div>
+      <div class="prep-task">
+        <div class="prep-num">4</div>
+        <div class="prep-body">
+          <div class="prep-title">Bake 6 muffin-tin omelette cups</div>
+          <div class="meal-sub">Whisk 6 eggs with chopped spinach, ¼ tsp cumin, salt. Pour into greased muffin tin. Bake 350°F for 15 min. Store in container — microwave 60 sec each morning.</div>
+          <span class="prep-time">⏱ 20 min (5 min prep + 15 min oven)</span>
+        </div>
+      </div>
+      <div class="prep-task">
+        <div class="prep-num">5</div>
+        <div class="prep-body">
+          <div class="prep-title">Make Moroccan lentil & chickpea stew</div>
+          <div class="meal-sub">Sauté onion + garlic in olive oil. Add 1 cup red lentils, 1 can chickpeas (drained), 1 can diced tomatoes, 1 tsp cumin, 1 tsp coriander, ½ tsp cinnamon, 2.5 cups water. Simmer 25 min. Makes 4–5 servings.</div>
+          <span class="prep-time">⏱ 30 min</span>
+        </div>
+      </div>
+      <div class="prep-task">
+        <div class="prep-num">6</div>
+        <div class="prep-body">
+          <div class="prep-title">Blend Peruvian aji verde sauce</div>
+          <div class="meal-sub">Blend: ½ cup plain Greek yogurt, 1 jalapeño (seeded), large handful cilantro, 2 tbsp lime juice, 1 garlic clove, salt. Store in jar. Lasts all week.</div>
+          <span class="prep-time">⏱ 5 min</span>
+        </div>
+      </div>
+      <div class="prep-task">
+        <div class="prep-num">7</div>
+        <div class="prep-body">
+          <div class="prep-title">Portion 3 overnight oats jars</div>
+          <div class="meal-sub">Per jar: ½ cup rolled oats, ¾ cup unsweetened almond milk, 1 tsp chia seeds, ½ tsp cinnamon. Stir, seal, refrigerate. Use for Wed, Thu, Fri breakfasts.</div>
+          <span class="prep-time">⏱ 5 min</span>
+        </div>
+      </div>
+      <div class="prep-task">
+        <div class="prep-num">8</div>
+        <div class="prep-body">
+          <div class="prep-title">Assemble & label all meal containers</div>
+          <div class="meal-sub">Fill 7 lunch containers (chicken + rice + sauce), 5 dinner containers (stew or chicken variation), 6–7 snack cups (yogurt + nuts portioned separately). Label with day + meal. Stack in fridge by day.</div>
+          <span class="prep-time">⏱ 10 min</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip" style="background: var(--amber-bg); border-color: var(--amber-light); color: var(--amber);">
+      <span>🌿</span> Thai coconut chicken tip: Simmer 2 portions of batch chicken in coconut milk + 1 tsp cumin + pinch turmeric for 10 min on Sunday. Store separately for Tuesday's lunch and Thursday's dinner.
+    </div>
+  </div>
+
+  <!-- SHOPPING -->
+  <div class="section" id="shopping">
+    <div class="section-heading">Walmart shopping list</div>
+    <div class="section-sub">All items available at Walmart. Click any button to open on walmart.com. Estimated total: $70–80/week.</div>
+    <div class="tip"><span>🥩</span> Crescent Foods is the halal-certified chicken brand stocked at Walmart. Look in the refrigerated meat section or ask an associate.</div>
+
+    <div class="sh">Protein</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-card-name">Halal chicken breast (2 lb)</div>
+        <div class="shop-card-note">Crescent Foods halal — boneless skinless, fresh or frozen</div>
+        <a class="walmart-btn" href="https://www.walmart.com/ip/Crescent-Foods-Halal-Hand-Cut-Boneless-Skinless-Chicken-Breasts-25g-Protein-1-2-lb-All-Natural/47183745" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Large eggs, 18-count</div>
+        <div class="shop-card-note">Great Value or store brand — need ~14 per week</div>
+        <a class="walmart-btn" href="https://www.walmart.com/browse/food/eggs/976759_9538378_9523459" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Frozen salmon fillets</div>
+        <div class="shop-card-note">Great Value frozen atlantic salmon — for Sunday dinner</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=frozen+salmon+fillets" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Canned chickpeas (2 cans, 15 oz each)</div>
+        <div class="shop-card-note">Great Value — drain and rinse before use</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=canned+chickpeas" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Red lentils, dry (1 lb bag)</div>
+        <div class="shop-card-note">Great Value — base for Moroccan stew</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=red+lentils+dry" target="_blank">🛒 View on Walmart</a>
+      </div>
+    </div>
+
+    <div class="sh">Dairy & snacks</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-card-name">Plain Greek yogurt, 32 oz</div>
+        <div class="shop-card-note">Fage or Chobani — check for microbial rennet (halal-safe)</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=plain+greek+yogurt+32oz" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Raw almonds + walnuts</div>
+        <div class="shop-card-note">Great Value mixed nuts or individual bags</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=raw+almonds+walnuts" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Almond butter (no sugar added)</div>
+        <div class="shop-card-note">Justin's or Great Value — Saturday snack</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=almond+butter+no+sugar" target="_blank">🛒 View on Walmart</a>
+      </div>
+    </div>
+
+    <div class="sh">Grains & pantry</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-card-name">Brown rice, 5 lb bag</div>
+        <div class="shop-card-note">Great Value — lasts several weeks</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=brown+rice+5lb" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Rolled oats, 42 oz</div>
+        <div class="shop-card-note">Quaker or Great Value — for overnight oats</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=rolled+oats" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Canned diced tomatoes (3 cans)</div>
+        <div class="shop-card-note">Great Value — for Moroccan stew base</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=canned+diced+tomatoes" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Chia seeds (small bag)</div>
+        <div class="shop-card-note">For overnight oats — adds fiber</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=chia+seeds" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Unsweetened almond milk, half gallon</div>
+        <div class="shop-card-note">Silk or Great Value — for overnight oats</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=unsweetened+almond+milk" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Canned coconut milk (1 can)</div>
+        <div class="shop-card-note">For Thai coconut chicken — light version preferred</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=canned+coconut+milk" target="_blank">🛒 View on Walmart</a>
+      </div>
+    </div>
+
+    <div class="sh">Produce</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-card-name">Baby spinach, 5 oz bag</div>
+        <div class="shop-card-note">Pre-washed — omelette cups and salads</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=baby+spinach+bag" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Frozen broccoli florets, 32 oz</div>
+        <div class="shop-card-note">Steam-in-bag — zero prep, microwave 4 min</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=frozen+broccoli+florets" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Jalapeño, cilantro, limes, garlic</div>
+        <div class="shop-card-note">Fresh produce — for Peruvian aji verde sauce</div>
+        <a class="walmart-btn" href="https://www.walmart.com/browse/food/fresh-produce/976759_9538378" target="_blank">🛒 Browse fresh produce</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Bananas (bunch)</div>
+        <div class="shop-card-note">Quick breakfast add-on with boiled eggs</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=bananas" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Apples (bag of 3–5)</div>
+        <div class="shop-card-note">Snack with boiled egg or almond butter</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=apples+bag" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Frozen mixed berries, 12 oz</div>
+        <div class="shop-card-note">For yogurt snack cups — thaw overnight</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=frozen+mixed+berries" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Yellow onion (3-pack)</div>
+        <div class="shop-card-note">For stew and omelettes</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=yellow+onion" target="_blank">🛒 View on Walmart</a>
+      </div>
+    </div>
+
+    <div class="sh">Spices & oils</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-card-name">Turmeric, cumin, coriander, cinnamon</div>
+        <div class="shop-card-note">Great Value spices — check the spice aisle</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=cumin+turmeric+coriander+cinnamon+spice" target="_blank">🛒 View on Walmart</a>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-name">Olive oil, 16 oz bottle</div>
+        <div class="shop-card-note">Great Value or Pompeian — for roasting and sautéing</div>
+        <a class="walmart-btn" href="https://www.walmart.com/search?q=olive+oil" target="_blank">🛒 View on Walmart</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINERS -->
+  <div class="section" id="containers">
+    <div class="section-heading">Recommended bowls & containers</div>
+    <div class="section-sub">You'll need: 7 lunch containers + 5 dinner containers + 7 snack cups per week. All links go to Walmart.</div>
+    <div class="tip"><span>📦</span> Best combo: GPED 24-piece set for fridge storage + Retrocular 3-compartment for carry-out days where you don't want sauces mixing.</div>
+
+    <div class="sh">Main meal containers</div>
+
+    <div class="container-card">
+      <div class="container-name">Mainstays 10-piece meal prep set <span class="badge badge-green" style="margin-left:8px;">Best value</span></div>
+      <div class="container-desc">Single compartment, 4.2 cup / 1L capacity. Perfect for rice bowls, stew, and chicken + veg combos. Microwave, dishwasher, and freezer safe. Stackable — saves fridge space. Great for the 5 dinner containers you need each week.</div>
+      <a class="walmart-btn" href="https://www.walmart.com/ip/Mainstays-10-Piece-Meal-Prep-Food-Storage-Containers-Black/938593899" target="_blank">🛒 View on Walmart</a>
+    </div>
+
+    <div class="container-card">
+      <div class="container-name">GPED 24-piece set (12 containers + 12 lids) <span class="badge badge-blue" style="margin-left:8px;">Most versatile</span></div>
+      <div class="container-desc">Multiple sizes in one set — use the large containers for lunches and dinners, the small ones for snack portions. BPA-free, airtight lids, stackable. One set covers your full week of prepped meals.</div>
+      <a class="walmart-btn" href="https://www.walmart.com/ip/24-Pcs-Food-Storage-Containers-Lids-Airtight-Stackable-Kitchen-Bowls-Set-Meal-Prep-Containers-BPA-Free-Leak-Proof-Plastic-Lunch-Boxes-Freezer-Microwa/830946050" target="_blank">🛒 View on Walmart</a>
+    </div>
+
+    <div class="container-card">
+      <div class="container-name">Retrocular 3-compartment 30-pack <span class="badge badge-amber" style="margin-left:8px;">Best for carry-out</span></div>
+      <div class="container-desc">3 separate sections — keeps rice, chicken, and veggies apart so nothing gets soggy. Compact size (7.87" × 4.33") fits in any bag or backpack. Perfect for workdays. Microwave safe with lid removed.</div>
+      <a class="walmart-btn" href="https://www.walmart.com/ip/Retrocular-30-Pack-20-oz-Meal-Prep-Containers-Lids-3-Compartments-Disposable-Plastic-Bento-Boxes-Reusable-Stackable-Food-Containers-Travel-Lunch-Boxe/14281323744" target="_blank">🛒 View on Walmart</a>
+    </div>
+
+    <div class="container-card">
+      <div class="container-name">50-pack 40oz round bowls with lids <span class="badge badge-gray" style="margin-left:8px;">Disposable option</span></div>
+      <div class="container-desc">For nights when you don't want to wash containers — 40oz is the right size for a full meal. BPA-free and microwave safe. Good backup for hectic weeks. Zero clean-up.</div>
+      <a class="walmart-btn" href="https://www.walmart.com/ip/50-Pack-40-oz-White-Meal-Prep-Containers-Round-Bowls-Lids-Food-Storage-Bento-Box-Microwavable-Premium-Bowl-Stir-Fry-Lunch-Boxes-BPA-Free-Freezer-Dish/548825576" target="_blank">🛒 View on Walmart</a>
+    </div>
+
+    <div class="sh">Snack cups</div>
+
+    <div class="container-card">
+      <div class="container-name">Bentgo 2-compartment prep containers (20-pack) <span class="badge badge-green" style="margin-left:8px;">Snack-sized</span></div>
+      <div class="container-desc">Two sections — one for Greek yogurt, one for nuts or berries. PFAS and BPA free. Microwave and dishwasher safe. Prep 7 snack cups on Sunday, grab one each day.</div>
+      <a class="walmart-btn" href="https://www.walmart.com/c/kp/meal-prep-set" target="_blank">🛒 Browse meal prep sets</a>
+    </div>
+
+    <div class="sh">Carry bag</div>
+
+    <div class="container-card">
+      <div class="container-name">Insulated lunch bag</div>
+      <div class="container-desc">Keeps containers cold during transit — especially important for yogurt snacks. Look for one that fits 2–3 stacked containers. Great Value or Arctic Zone are usually under $15.</div>
+      <a class="walmart-btn" href="https://www.walmart.com/search?q=insulated+lunch+bag" target="_blank">🛒 View on Walmart</a>
+    </div>
+
+    <div style="margin-top:1.5rem; padding:1rem 1.25rem; background: var(--green-bg); border: 1px solid var(--green-light); border-radius: var(--radius); font-size:14px; color: var(--green);">
+      <strong>Recommended setup:</strong> Buy the GPED 24-piece set (~$18) for fridge storage + Retrocular 3-compartment pack (~$15) for carry-out days + insulated bag (~$12). Total container investment: ~$45 — covers the full week.
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>Weekly Meal Prep Plan</strong> · Halal · Pre-Diabetes Friendly · One Prep Day<br>
+  <span>All Walmart links open in a new tab. Prices subject to change. Estimated weekly grocery total: $70–80.</span>
+</footer>
+
+<script>
+  function showTab(e, id) {
+    e.preventDefault();
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    e.target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
